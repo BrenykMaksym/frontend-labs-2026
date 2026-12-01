@@ -8,12 +8,12 @@ export default function StatsPage() {
   return (
     <>
       <h1>Статистика</h1>
-      <div className="grid">
-        <section className="panel">
+      <div className="grid gap-4 md:grid-cols-2">
+        <section className="card panel">
           <h2>Ручні натискання</h2>
           <StatsBar counts={counts} />
         </section>
-        <section className="panel">
+        <section className="card panel">
           <h2>Стан світлофора</h2>
           <dl className="stats">
             <div><dt>Сигнал</dt><dd>{signalNames[currentSignal]}</dd></div>

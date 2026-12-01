@@ -14,7 +14,10 @@
     "react-router-dom": "^7.18.7"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
     "@vitejs/plugin-react": "^5.1.0",
+    "daisyui": "^5.8.3",
+    "tailwindcss": "^4.3.5",
     "vite": "^7.3.0"
   }
 }
