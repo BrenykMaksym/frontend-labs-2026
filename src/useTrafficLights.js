@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
+const f1Interval = 10_000;
 const phases = [
   { color: 'red', duration: 3000 },
   { color: 'yellow', duration: 1200 },
@@ -7,8 +8,18 @@ const phases = [
   { color: 'yellow', duration: 1200 },
 ];
 
+function withPhase(state, phase) {
+  return { ...state, phase, f1Starting: phases[phase].color !== 'green' && state.f1Starting };
+}
+
+function toggleF1Signal(state) {
+  if (phases[state.phase].color === 'green') return state;
+  return { ...state, f1Starting: !state.f1Starting };
+}
+
 export default function useTrafficLights() {
-  const [phase, setPhase] = useState(0);
+  const [{ phase, f1Starting }, setSignals] = useState({ phase: 0, f1Starting: false });
+  const currentSignal = phases[phase].color;
   const [counts, setCounts] = useState({ red: 0, yellow: 0, green: 0 });
   const [orientation, setOrientation] = useState('vertical');
   const [automatic, setAutomatic] = useState(false);
@@ -17,14 +28,24 @@ export default function useTrafficLights() {
     if (!automatic) return;
 
     const timer = setTimeout(() => {
-      setPhase((phase + 1) % phases.length);
+      setSignals(state => withPhase(state, (state.phase + 1) % phases.length));
     }, phases[phase].duration);
 
     return () => clearTimeout(timer);
   }, [automatic, phase]);
 
+  function toggleF1() {
+    setSignals(toggleF1Signal);
+  }
+
+  useEffect(() => {
+    const timer = setInterval(() => setSignals(toggleF1Signal), f1Interval);
+    return () => clearInterval(timer);
+  }, []);
+
   const restoreSignal = useCallback(color => {
-    setPhase(phases.findIndex(phase => phase.color === color));
+    const nextPhase = phases.findIndex(phase => phase.color === color);
+    setSignals(state => withPhase(state, nextPhase));
   }, []);
 
   function selectSignal(color) {
@@ -34,7 +55,7 @@ export default function useTrafficLights() {
   }
 
   function start() {
-    setPhase(0);
+    setSignals(state => withPhase(state, 0));
     setAutomatic(true);
   }
 
@@ -43,7 +64,7 @@ export default function useTrafficLights() {
   }
 
   return {
-    currentSignal: phases[phase].color,
+    currentSignal, f1Starting, f1Locked: currentSignal === 'green', toggleF1,
     counts, orientation, automatic, selectSignal, setOrientation, start, stop, restoreSignal,
   };
 }
